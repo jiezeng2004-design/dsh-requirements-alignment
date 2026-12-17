@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented here.
 
+## 0.6.0 - DSH 0.3.0-rc.2 compatibility
+
+- Target the audited **DSH `0.3.0-rc.2`** host family (`@deepseek-ai/cordis ~4.2.0`,
+  `@deepseek-ai/schemastery ~3.20.0`, `@deepseek-ai/cosmokit ~1.10.0`, `zod 4.6.6`,
+  and Node `^24.22.3 || >=26.13.1`).
+- Fix the Web floating `AlignmentCapsule` (`src/client/index.js`) active-session
+  selection for DSH 0.3.0's `SessionListState.byId[*].retainedBy.mainView`
+  retention model (keeping `state.current` as a backwards-compatible fallback),
+  with a new real-hooks regression test (`client-race: I`) and client-manifest
+  declaration guard.
+- Mark `establish_baseline` and `report_drift` with `host: 'independent'` to
+  match DSH 0.3.0's `ask_user_question` and multi-host tool contracts.
+- Adapt `src/align-driver.ts` and `scripts/modern-host-smoke.mjs` to DSH 0.3.0's
+  `ToolBatchInput` / `ToolBatchResult` execution contract, split
+  `@deepseek-ai/dsh-session-store` / `@deepseek-ai/dsh-session-data-persisted` /
+  `@deepseek-ai/dsh-tool-registry-native` runtime services, namespace-imported
+  `@deepseek-ai/dsh-session-persistence-jsonl`, and Cordis 4.2 `effectiveConfig`
+  volatile references.
+- Update CI to Node 24 (`ubuntu-latest` + `windows-latest`) and add a weekly
+  non-gating `dsh-next-compat.yml` workflow to detect upcoming DSH `next`
+  contract changes early.
+
 ## 0.5.0-rc.1 - DSH 0.1.7-rc.2 release candidate
 
 - Pin the supported host family to 0.1.7-rc.2 and align Cordis, Cosmokit,

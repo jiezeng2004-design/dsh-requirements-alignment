@@ -8,7 +8,7 @@
 
 **You decide the direction. The agent decides the engineering.**
 
-Current release candidate: **v0.5.0-rc.1**, targeting DeepSeek Harness **0.1.7-rc.2**. Requires Node.js **>=22.18.0**. See the [compatibility report](docs/DSH-COMPATIBILITY.md) for verified behavior and limits.
+Current release: **v0.6.0**, targeting DeepSeek Harness **0.3.0-rc.2**. Requires Node.js **^24.22.3 || >=26.13.1**. See the [compatibility report](docs/DSH-COMPATIBILITY.md) for verified behavior and limits.
 
 ## The problem
 
@@ -73,10 +73,10 @@ Plan → approve → execute → detect direction drift → re-align only when n
 
 ## Quick start
 
-Install this release candidate into your DSH Web profile:
+Install into your DSH Web profile:
 
 ```powershell
-dsh plugin --profile web add dsh-requirements-alignment@0.5.0-rc.1
+dsh plugin --profile web add dsh-requirements-alignment@0.6.0
 ```
 
 Then use DSH normally.
@@ -114,7 +114,7 @@ Per-session control:
 /align-mode session reset
 ```
 
-A session override changes only that session. Shared runtime settings remain separate. On DSH 0.1.7, shared mode uses the profile's `runtimeMode` field; resetting it to `null` follows the live `mode` default without erasing other settings.
+A session override changes only that session. Shared runtime settings remain separate. On DSH 0.3.0, shared mode uses the profile's `runtimeMode` field; resetting it to `null` follows the live `mode` default without erasing other settings.
 
 ## Example
 

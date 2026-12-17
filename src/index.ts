@@ -557,7 +557,7 @@ export class RequirementsAlignmentController extends Service {
         // Adopt durable state and register capabilities during the awaited
         // serial creation event, before the host releases queued input.
         this.ctx.on('agent/created', async (payload: { agent: Agent }) => {
-            // DSH 0.1.7 awaits this serial event before releasing queued input.
+            // Modern DSH hosts (0.1.7+) await this serial event before releasing queued input.
             // Adopt inherited state before registering any live capabilities.
             await this.initializeSessionState(payload.agent);
             this.syncAgent(payload.agent);

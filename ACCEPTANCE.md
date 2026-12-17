@@ -1,4 +1,25 @@
-# Local acceptance report — 0.5.0-rc.1 (2026-09-29)
+# Local acceptance report — 0.6.0 (2026-12-17)
+
+Target: DSH `0.3.0-rc.2`, freshly verified npm `latest`. Local Node `24.24.0`, pnpm `11.19.0`.
+
+| Evidence level | Result |
+|---|---|
+| TypeScript, lint, build | PASS |
+| Applicable unit/regression tests | 234/234 PASS (includes DSH `0.3.0` `retainedBy.mainView` capsule selection test `client-race: I`); 15 historical storage fixtures excluded explicitly |
+| Real host service integration (`test:host`) | PASS: async agent creation, `ToolBatchInput`/`ToolBatchResult` execution, `userQuestions` waterfall & unload, zero-inheritance fork, sidecar/JSONL reload, and fail-closed migration refusal |
+| Packed real CLI/Web (`packed-web-check.mjs`) | PASS against shipped `@deepseek-ai/dsh@0.3.0-rc.2`: isolated `dsh plugin --profile web add`, authenticated root 200, status validation 400, native shared-mode write, `cordis.patch.yml` persistence, restart, and native reset |
+| Process cleanup | PASS: owned CLI stopped, listener closed |
+| Repository peer graph (`pnpm peers check`) | PASS (no peer dependency issues) |
+| Live browser capsule interactions | NOT VERIFIED for this host version |
+| Actual model continuation | NOT RUN; no credentials used |
+| Exact-commit hosted CI | Required before publication; verify the PR/release commit's CI jobs (`ubuntu-latest` + `windows-latest`, Node 24) separately |
+
+See [current compatibility details](docs/DSH-COMPATIBILITY.md) for contract changes,
+reproduction commands, and verification boundaries.
+
+---
+
+# Historical acceptance report — 0.5.0-rc.1 (2026-09-29)
 
 Target: DSH 0.1.7-rc.2, freshly verified npm latest. Local Node 24.18.1.
 

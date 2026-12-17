@@ -570,6 +570,43 @@ test('client-race: H — rapid A -> B -> C resolves out of order but only C is e
   }
 });
 
+test('client-race: I — DSH 0.3.0 byId retainedBy.mainView selects active session without s.current', async () => {
+  const rec = makeRecorder();
+  let state: { byId: Record<string, { id: string; retainedBy: { mainView?: number } }> } = {
+    byId: {
+      'session-bg': { id: 'session-bg', retainedBy: { mainView: 0 } },
+      'session-A': { id: 'session-A', retainedBy: { mainView: 1 } },
+    },
+  };
+  const useSessions = (selector: (s: unknown) => unknown): unknown => selector(state);
+  const root = mount(createElement(AlignmentCapsule, { t, useSessions }));
+  try {
+    await tick();
+    assert.equal(rec.calls.length, 1);
+    assert.ok(rec.calls[0]!.url.includes('sessionId=session-A'));
+    rec.calls[0]!.resolve({ json: async () => statusPayload('session-A', 'manual') });
+    await tick();
+    assert.equal(capsuleLabel(root), 'Manual');
+
+    // Switch mainView retention to session-B.
+    state = {
+      byId: {
+        'session-A': { id: 'session-A', retainedBy: { mainView: 0 } },
+        'session-B': { id: 'session-B', retainedBy: { mainView: 1 } },
+      },
+    };
+    renderRoot(root);
+    await tick();
+    assert.equal(rec.calls.length, 2);
+    assert.ok(rec.calls[1]!.url.includes('sessionId=session-B'));
+    rec.calls[1]!.resolve({ json: async () => statusPayload('session-B', 'auto') });
+    await tick();
+    assert.equal(capsuleLabel(root), 'Auto');
+  } finally {
+    unmount(root);
+  }
+});
+
 // ------------------------------------------------------------------- cleanup
 after(() => {
   for (const root of [...roots]) unmount(root);

@@ -73,14 +73,16 @@ test('client manifest: browser service injection keeps slots and locale in sourc
 });
 
 test('latest client declarations expose the capsule root slot and session selector', () => {
+    const expectedHost = process.env.DSH_NEXT_VERSION ?? '0.3.0-rc.2';
     function declaration(name: string): string {
         const path = require.resolve(name + '/package.json');
         const pkg = JSON.parse(readFileSync(path, 'utf8'));
-        assert.equal(pkg.version, '0.1.7-rc.2');
+        assert.equal(pkg.version, expectedHost);
         return readFileSync(join(dirname(path), pkg.exports['./client'].types), 'utf8');
     }
     assert.match(declaration('@deepseek-ai/dsh-client-ui-layout'), /'shell\.overlay':\s*\{\s*kind: 'list';\s*scope: 'root'/);
     assert.match(declaration('@deepseek-ai/dsh-client-ui-session'), /interface GlobalStandardProps\s*\{[\s\S]*?useSessions: UseSessions/);
+    assert.match(declaration('@deepseek-ai/dsh-client-ui-session'), /interface SessionReferenceSourceMap\s*\{[\s\S]*?mainView:/);
 });
 
 test('client manifest: built contract registers one shell.overlay occupant', async () => {
@@ -88,5 +90,6 @@ test('client manifest: built contract registers one shell.overlay occupant', asy
     assert.ok(builtClient.includes("ctx.slots.inject('shell.overlay'"));
     assert.ok(builtClient.includes("name: 'shell.overlay'"));
     assert.ok(builtClient.includes("id: 'requirements-alignment'"));
+    assert.ok(builtClient.includes('retainedBy.mainView'));
     assert.equal((builtClient.match(/ctx\.slots\.inject\('shell\.overlay'/g) ?? []).length, 1);
 });

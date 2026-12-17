@@ -1,5 +1,5 @@
 // Install a disposable, exact registry host graph; never changes global DSH.
-// Usage: node scripts/prepare-host-probe.mjs 0.1.7-rc.2
+// Usage: node scripts/prepare-host-probe.mjs 0.3.0-rc.2
 import { mkdtemp, cp, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const version = process.argv[2];
-if (version !== '0.1.7-rc.2') {
-    throw new Error('This release targets the exact audited host 0.1.7-rc.2');
+if (version !== '0.3.0-rc.2') {
+    throw new Error('This release targets the exact audited host 0.3.0-rc.2');
 }
 const source = fileURLToPath(new URL('../', import.meta.url));
 const root = await mkdtemp(join(tmpdir(), `alignment-${version}-`));
@@ -25,9 +25,20 @@ delete dependencies['@deepseek-ai/dsh-client-runtime']; // retired after rc.2
 for (const name of Object.keys(dependencies)) {
     if (name.startsWith('@deepseek-ai/dsh-')) dependencies[name] = version;
 }
-dependencies['@deepseek-ai/cordis'] = '4.0.4';
-dependencies['@deepseek-ai/schemastery'] = '3.18.4';
-for (const name of ['agent-loop', 'session-projection', 'client-ui-layout', 'client-ui-session']) dependencies[`@deepseek-ai/dsh-${name}`] = version;
+dependencies['@deepseek-ai/cordis'] = '4.2.1';
+dependencies['@deepseek-ai/cosmokit'] = '1.10.1';
+dependencies['@deepseek-ai/schemastery'] = '3.20.1';
+for (const name of [
+    'agent-loop',
+    'session-data',
+    'session-data-persisted',
+    'session-projection',
+    'session-projection-cache',
+    'session-store',
+    'tool-registry-native',
+    'client-ui-layout',
+    'client-ui-session'
+]) dependencies[`@deepseek-ai/dsh-${name}`] = version;
 await writeFile(join(root, 'package.json'), JSON.stringify({
     name: 'alignment-isolated-host-probe', private: true, type: 'module', dependencies
 }, null, 2));

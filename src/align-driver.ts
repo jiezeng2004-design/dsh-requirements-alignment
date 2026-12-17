@@ -369,18 +369,25 @@ export function apply(ctx: import('@deepseek-ai/cordis').Context, config: AlignD
                 record(resolved.recordPath, { phase: 'baseline-probe', executed: false, error: 'no tools service' });
             } else {
                 try {
-                    const result = await tools.execute({
-                        callId: CallId(`alignment-baseline-probe-${String(agent.session.id)}`),
-                        name: 'establish_baseline',
-                        arguments: {
-                            baseline: {
-                                goal: 'Verify establish_baseline from the packed install',
-                                explicitConstraints: ['packed tarball only']
-                            }
-                        },
+                    const batch = await tools.execute({
+                        calls: [{
+                            type: 'tool-call',
+                            id: CallId(`alignment-baseline-probe-${String(agent.session.id)}`),
+                            name: 'establish_baseline',
+                            arguments: JSON.stringify({
+                                baseline: {
+                                    goal: 'Verify establish_baseline from the packed install',
+                                    explicitConstraints: ['packed tarball only']
+                                }
+                            })
+                        }],
                         agent,
                         signal: new AbortController().signal
                     });
+                    const result = batch.results[0]?.result;
+                    if (result === undefined) {
+                        throw new Error('establish_baseline returned no tool batch result');
+                    }
                     const status = statusOf(getStore(), agent);
                     record(resolved.recordPath, {
                         phase: 'baseline-probe',

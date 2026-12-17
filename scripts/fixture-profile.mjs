@@ -26,8 +26,9 @@ export async function mountFixtureProfile(ctx, root) {
             raw = isDeepStrictEqual(next, inherited) ? {} : next;
             await writeFile(path, JSON.stringify(raw));
             entry.options.config = { ...inherited, ...raw };
-            updateVolatile(entry.fiber.config.mode, createVolatile(parsed.mode.get()));
-            updateVolatile(entry.fiber.config.runtimeMode, createVolatile(parsed.runtimeMode.get()));
+            const live = entry.fiber.effectiveConfig ?? entry.fiber.config;
+            updateVolatile(live.mode, createVolatile(parsed.mode.get()));
+            updateVolatile(live.runtimeMode, createVolatile(parsed.runtimeMode.get()));
         }
     };
     ctx.provide('configEditor', editor);

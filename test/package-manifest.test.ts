@@ -22,7 +22,7 @@ test('shared DSH host contracts are peers instead of ordinary dependencies', () 
         assert.equal(manifest.dependencies?.[packageName], undefined);
         assert.equal(typeof manifest.peerDependencies?.[packageName], 'string');
         assert.equal(typeof manifest.devDependencies?.[packageName], 'string');
-        assert.ok(manifest.peerDependencies?.[packageName]?.includes('0.1.7-rc.2')
+        assert.ok(manifest.peerDependencies?.[packageName]?.includes('0.3.0-rc.2')
             || packageName === '@deepseek-ai/cordis');
     }
 });

@@ -238,6 +238,7 @@ export function mapDriftAnswer(
 export function registerEstablishBaseline(ctx: import('@deepseek-ai/cordis').Context, store: AlignmentStateStore): () => void {
     return ctx.tools.register(defineTool({
         name: 'establish_baseline',
+        host: 'independent',
         description: 'Record the requirement baseline of the current task (goal, explicit constraints, must-preserve behavior, allowed scope, settled user decisions). Silent: it never asks the user. Call it once when the task carries direction-relevant constraints or after the user settles a direction decision; the baseline revision advances on every call.',
         parameters: {
             baseline: {
@@ -285,6 +286,7 @@ export function registerEstablishBaseline(ctx: import('@deepseek-ai/cordis').Con
 export function registerReportDrift(ctx: import('@deepseek-ai/cordis').Context, store: AlignmentStateStore): () => void {
     return ctx.tools.register(defineTool({
         name: 'report_drift',
+        host: 'independent',
         description: 'Report that continuing the task would materially change the requirement baseline (scope expansion, constraint conflict, user-visible behavior change, architecture shift, data-model change, compatibility change, invalidated assumption, or user direction change). Records the candidate, asks the user for the decision, and records it. Call it BEFORE taking the direction-changing action - never silently proceed. When the change offers a genuine choice of directions, pass the distinct candidates as options: the user\'s chosen option records as a revised direction (note = the chosen option label), never a rejection. The approve / stay-within-scope options are always offered alongside, so the user can always approve or reject explicitly.',
         parameters: {
             reason: {
