@@ -46,10 +46,11 @@ import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { constants, zstdCompress, zstdDecompress } from 'node:zlib';
 import { Context } from '@deepseek-ai/cordis';
-import { SessionId, SessionStore, type SessionEvent } from '@deepseek-ai/dsh-session';
+import { SessionId, type SessionEvent } from '@deepseek-ai/dsh-session';
 import * as sessionApi from '@deepseek-ai/dsh-session';
+import SessionStore from '@deepseek-ai/dsh-session-store';
 import { SessionFormatUnsupportedError, type SessionLocation } from '@deepseek-ai/dsh-session-persistence';
-import JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl';
+import * as jsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl';
 import { assertLegacyMigrationHost } from './persistence-compat.ts';
 
 /** Frozen legacy contract: never substitute a v2 header or handle for this API. */
@@ -418,7 +419,7 @@ async function verifyWithRealReader(
                 packChunks: true,
                 compression: compression === 'zstd' ? 'zstd' as const : 'none' as const
             };
-            await ctx.plugin(JsonlSessionPersistence, legacyConfig);
+            await ctx.plugin(jsonlPersistence, legacyConfig);
             assertLegacyMigrationHost(ctx.sessionPersistence);
             await (ctx.sessionPersistence as unknown as LegacyPersistence).inspect(SessionId(id));
             return { loadable: true };

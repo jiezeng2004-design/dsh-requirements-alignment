@@ -1,0 +1,60 @@
+name: DSH next compatibility
+
+# Early warning for the next DSH host. Runs typecheck, build, and applicable
+# unit tests against every @deepseek-ai/dsh-* package at the npm `next` tag.
+# Intentionally non-gating (schedule / manual dispatch only).
+on:
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  next-host:
+    name: DSH next / Node 24
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install locked baseline dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install DSH packages at the next dist-tag (non-saved probe)
+        shell: bash
+        run: |
+          set -euo pipefail
+          NEXT="$(npm view @deepseek-ai/dsh@next version)"
+          CORDIS="$(npm view "@deepseek-ai/dsh@${NEXT}" dependencies --json | node -e 'const d = JSON.parse(require("fs").readFileSync(0,"utf8")); const obj = Array.isArray(d) ? d[0] : d; console.log(obj["@deepseek-ai/cordis"] ?? "");')"
+          SCHEMASTERY="$(npm view "@deepseek-ai/dsh@${NEXT}" dependencies --json | node -e 'const d = JSON.parse(require("fs").readFileSync(0,"utf8")); const obj = Array.isArray(d) ? d[0] : d; console.log(obj["@deepseek-ai/schemastery"] ?? "");')"
+          echo "Resolved @deepseek-ai/dsh@next = ${NEXT} (cordis=${CORDIS}, schemastery=${SCHEMASTERY})"
+          echo "DSH_NEXT_VERSION=${NEXT}" >> "$GITHUB_ENV"
+          PKGS="$(node -e '
+            const fs = require("fs");
+            const p = JSON.parse(fs.readFileSync("./package.json", "utf8"));
+            const names = new Set();
+            for (const k of ["dependencies", "peerDependencies", "devDependencies"]) {
+              for (const n of Object.keys(p[k] ?? {})) {
+                if (n.startsWith("@deepseek-ai/dsh-")) names.add(n);
+              }
+            }
+            const next = process.argv[1];
+            const specs = [...names].sort().map((n) => `${n}@${next}`);
+            if (process.argv[2]) specs.push(`@deepseek-ai/cordis@${process.argv[2]}`);
+            if (process.argv[3]) specs.push(`@deepseek-ai/schemastery@${process.argv[3]}`);
+            process.stdout.write(specs.join(" "));
+          ' "${NEXT}" "${CORDIS}" "${SCHEMASTERY}")"
+          echo "Installing: ${PKGS}"
+          pnpm add -D --no-lockfile --ignore-scripts --config.minimum-release-age=0 ${PKGS}
+      - name: Typecheck
+        run: pnpm run typecheck
+      - name: Build
+        run: pnpm run build
+      - name: Unit tests
+        run: pnpm test

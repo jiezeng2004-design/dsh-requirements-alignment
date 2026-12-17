@@ -15,7 +15,7 @@ import { createScope, scopeOf } from '@deepseek-ai/dsh-scope';
 import { agentEvents } from '@deepseek-ai/dsh-agent';
 import type { Agent } from '@deepseek-ai/dsh-agent';
 import type { SessionId, SessionHeader } from '@deepseek-ai/dsh-session';
-import { Session } from '@deepseek-ai/dsh-session';
+import { buildSessionHeader } from '@deepseek-ai/dsh-session';
 import type { SessionEvent } from '@deepseek-ai/dsh-session/types';
 import type { PromptSection, AssembleContext, AssembledSection, PromptAssembly } from '@deepseek-ai/dsh-system-prompt';
 import type { ToolDefinition } from '@deepseek-ai/dsh-tools';
@@ -67,6 +67,7 @@ export class FakeSystemPrompt extends Service {
         const push = (section: PromptSection): void => {
             sections.push({
                 name: section.name,
+                order: section.order ?? 0,
                 text: typeof section.text === 'function' ? section.text(context as never) : section.text
             });
         };
@@ -74,7 +75,7 @@ export class FakeSystemPrompt extends Service {
         if (context.scope !== undefined) {
             for (const section of this.scopedSections.get(context.scope) ?? []) push(section);
         }
-        return { sections, contexts: [], tools: [], variables: {} };
+        return { sections, contexts: [], systemUpdates: () => [], tools: [], variables: {} };
     }
 
     /** The sections one agent would see (global + its scoped shadows). */
@@ -121,26 +122,39 @@ export class FakeTools extends Service {
         return [...global, ...scoped];
     }
 
-    /** Execute one tool against the calling agent, mirroring the real pipeline surface. */
+    /** Execute a tool batch against the calling agent, mirroring the DSH 0.3.0 pipeline surface. */
     async execute(exec: {
-        callId: unknown;
-        name: string;
-        arguments: unknown;
+        calls: readonly {
+            type: 'tool-call';
+            id: unknown;
+            name: string;
+            arguments: string;
+        }[];
         agent?: Agent;
         signal?: AbortSignal;
-    }): Promise<{ isError: boolean; error?: unknown; content: unknown[] }> {
-        const definition = this.get(exec.name, exec.agent);
-        if (definition === undefined) {
-            return { isError: true, error: `unknown tool ${exec.name}`, content: [] };
+    }): Promise<{
+        results: Array<{ callId: unknown; result: { isError: boolean; error?: unknown; content: unknown[] } }>;
+        additionalContexts: unknown[];
+        concluded: boolean;
+    }> {
+        const results: Array<{ callId: unknown; result: { isError: boolean; error?: unknown; content: unknown[] } }> = [];
+        for (const call of exec.calls) {
+            const definition = this.get(call.name, exec.agent);
+            if (definition === undefined) {
+                results.push({ callId: call.id, result: { isError: true, error: `unknown tool ${call.name}`, content: [] } });
+                continue;
+            }
+            const runContext = { agent: exec.agent, signal: exec.signal } as never;
+            try {
+                const parsedArgs = JSON.parse(call.arguments) as Record<string, unknown>;
+                const value = await definition.execute?.(parsedArgs as never, runContext);
+                const content = definition.output?.render?.(parsedArgs as never, value as never) ?? [];
+                results.push({ callId: call.id, result: { isError: false, content } });
+            } catch (error) {
+                results.push({ callId: call.id, result: { isError: true, error, content: [] } });
+            }
         }
-        const runContext = { agent: exec.agent, signal: exec.signal } as never;
-        try {
-            const value = await definition.execute?.(exec.arguments, runContext);
-            const content = definition.output?.render?.(exec.arguments as never, value as never) ?? [];
-            return { isError: false, content };
-        } catch (error) {
-            return { isError: true, error, content: [] };
-        }
+        return { results, additionalContexts: [], concluded: false };
     }
 }
 
@@ -261,7 +275,7 @@ export function fakeSession(events: readonly SessionEvent[] = [], options: FakeS
     const list: SessionEvent[] = [...events];
     const id = (options.id ?? `session-${Math.random().toString(36).slice(2, 10)}`) as SessionId;
     const header: SessionHeader = {
-        ...Session.create(id).header,
+        ...buildSessionHeader(id),
         id,
         createdAt: options.createdAt ?? 1000,
         ...(options.cwd === undefined ? {} : { cwd: options.cwd }),

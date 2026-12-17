@@ -292,7 +292,20 @@ function AlignmentCapsule(props) {
 
   const currentSessionId =
     typeof useSessions === 'function'
-      ? useSessions((s) => (s && s.current !== undefined ? s.current : undefined))
+      ? useSessions((s) => {
+          if (!s) return undefined;
+          if (s.current !== undefined) return s.current;
+          if (s.byId && typeof s.byId === 'object') {
+            const active = Object.values(s.byId).find(
+              (session) =>
+                session &&
+                session.retainedBy &&
+                (session.retainedBy.mainView ?? 0) > 0
+            );
+            return active ? active.id : undefined;
+          }
+          return undefined;
+        })
       : undefined;
 
   // The LIVE session identity for async continuations: a closure captures the

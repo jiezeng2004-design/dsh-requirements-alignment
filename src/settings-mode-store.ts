@@ -1,7 +1,7 @@
 /**
  * The DSH Settings-backed ModeStore port.
  *
- * Current DSH 0.1.7 persistence: SettingsForms describes the owning loader
+ * Current DSH persistence (0.1.7+ / 0.3.0): SettingsForms describes the owning loader
  * entry (matched by fiber uid), and ConfigEditor persists runtimeMode in its
  * profile configuration. Missing/null means inherit the live mode default.
  * Revision-checked mutations preserve unrelated fields; reset writes null.
@@ -46,8 +46,8 @@ import Schema from '@deepseek-ai/schemastery';
 import { ModeStore, type ModeStorePort, type ModeStoreRead } from './mode-store.ts';
 import type { AlignmentMode } from './types.ts';
 
-// Retained only for the legacy port regression fixtures. The shipped 0.1.7
-// host uses SettingsForms and never registers a standalone namespace.
+// Retained only for the legacy port regression fixtures. Modern DSH hosts
+// (0.1.7+ / 0.3.0) use SettingsForms and never register a standalone namespace.
 interface SettingsScope<T> {
     get(): T;
     update(patch: object): Promise<void>;

@@ -16,7 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        node: [22.18.0, 24]
+        # DSH 0.3.0-rc.2 (@deepseek-ai/dsh) requires Node ^24.22.3 || >=26.13.1.
+        node: [24]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -27,7 +28,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Includes real 0.1.7 host-service/settings/persistence integration.
+      # Includes real 0.3.0-rc.2 host-service/settings/persistence integration.
       - run: pnpm run check
       - run: pnpm peers check
       - run: npm pack --dry-run --ignore-scripts

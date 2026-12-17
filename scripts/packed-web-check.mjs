@@ -6,8 +6,8 @@ import { resolve, join, basename } from 'node:path';
 import assert from 'node:assert/strict';
 
 const root = resolve(process.argv[2] ?? '');
-assert.match(basename(root), /^alignment-0\.1\.7-rc\.2-/);
-assert.equal(JSON.parse(await readFile(join(root, 'node_modules/@deepseek-ai/dsh/package.json'), 'utf8')).version, '0.1.7-rc.2');
+assert.match(basename(root), /^alignment-0\.3\.0-rc\.2-/);
+assert.equal(JSON.parse(await readFile(join(root, 'node_modules/@deepseek-ai/dsh/package.json'), 'utf8')).version, '0.3.0-rc.2');
 const env = { ...process.env, DSH_HOME: join(root, 'cli-home'), DO_NOT_TRACK: '1' };
 // Do not forward provider credentials to the disposable host.
 for (const key of Object.keys(env)) if (/(API_KEY|TOKEN|SECRET|PASSWORD)$/i.test(key)) delete env[key];
@@ -71,7 +71,7 @@ try {
     assert.equal(JSON.parse(result.text).snapshot.effectiveSource, 'profile');
     const resetProfile = await readFile(join(root, 'cli-home/profiles/web/cordis.patch.yml'), 'utf8');
     assert.match(resetProfile, /runtimeMode: null/);
-    console.log(JSON.stringify({ status: 'passed', host: '0.1.7-rc.2', checks: ['packed CLI boot', 'root HTTP 200', 'status validation 400', 'native shared mode write', 'profile disk persistence', 'restart and native reset'], ui: 'not tested', model: 'not tested' }));
+    console.log(JSON.stringify({ status: 'passed', host: '0.3.0-rc.2', checks: ['packed CLI boot', 'root HTTP 200', 'status validation 400', 'native shared mode write', 'profile disk persistence', 'restart and native reset'], ui: 'not tested', model: 'not tested' }));
 } finally {
     if (host) {
         const origin = host.origin;

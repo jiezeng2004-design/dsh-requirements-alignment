@@ -1,4 +1,67 @@
-# DSH compatibility check — 2026-09-29
+# DSH compatibility check — 2026-12-17
+
+## Release: 0.6.0
+
+Target: **npm latest `0.3.0-rc.2`** (published 2026-12-14). Registry recheck on
+2026-12-15/17 returned `latest=0.3.0-rc.2`, `next=0.3.0-rc.2`, and
+`alpha=0.3.0-alpha.1`. All DSH peer and development contracts are pinned to the
+audited `0.3.0-rc.2` host family, with `@deepseek-ai/cordis ~4.2.0` (dev `4.2.1`),
+`@deepseek-ai/schemastery ~3.20.0` (dev `3.20.1`), `@deepseek-ai/cosmokit ~1.10.0`
+(dev `1.10.1`), `zod 4.6.6`, and Node `^24.22.3 || >=26.13.1`.
+
+- Both TypeScript checks, ESLint, build, and **234/234** applicable tests pass.
+- `pnpm peers check` reports no development-graph issues.
+- `pnpm check` includes real `0.3.0-rc.2` host services (`SessionStore`,
+  `PersistedSessionDataService`, `SessionProjectionRegistry`, `ToolRuntime` +
+  `NativeToolRegistry`, `AgentLoop`, `UserQuestions`, `CommandRuntime`,
+  `SystemPrompt`, `SettingsForms`, `storage-domain` JSON, and JSONL
+  persistence), serial agent creation, `ToolBatchInput`/`ToolBatchResult`
+  execution, question waterfall, zero-inheritance fork, session-mode commands,
+  sidecar/JSONL reload, and fail-closed migration. Its `SettingsForms` service
+  is real, while profile I/O in that integration fixture is simulated explicitly.
+- Separate **packed CLI/Web acceptance passed** against shipped
+  `@deepseek-ai/dsh@0.3.0-rc.2` (`dsh plugin --profile web add <tarball>`):
+  disposable profile installation, token-to-cookie login, root HTTP 200,
+  missing-session validation 400, native shared-mode write (`manual`),
+  `cordis.patch.yml` persistence, restart, and native reset to profile
+  `auto`/`null`. The owned child process was stopped and its listener verified
+  closed.
+- Local verification runtime: Node `24.24.0`, pnpm `11.19.0`. Hosted CI
+  (`ubuntu-latest` + `windows-latest` on Node 24) must still pass on the exact
+  PR/release commit before publication.
+
+Contract fixes for DSH `0.3.0-rc.2`:
+
+- **Web capsule active session (`src/client/index.js`)**: DSH `0.3.0` replaced
+  `SessionListState.current` with `byId[*].retainedBy.mainView > 0`. The
+  capsule now reads `byId[*].retainedBy.mainView > 0` (retaining `s.current`
+  as a fallback for legacy/mock callers), guarded by `client-race: I` and
+  `client-manifest.test.ts`.
+- **Host-independent tools (`src/baseline-tool.ts`)**: `establish_baseline` and
+  `report_drift` declare `host: 'independent'`, matching DSH `0.3.0`'s
+  `ask_user_question` tool contract so multi-host sessions do not reject them.
+- **Tool batch execution (`src/align-driver.ts`, `scripts/modern-host-smoke.mjs`,
+  `test/helpers.ts`)**: adapted to `ToolBatchInput` (`calls: [{ type: 'tool-call', ... }]`)
+  and `ToolBatchResult` (`results[0].result`).
+- **Split session & persistence packages**: `@deepseek-ai/dsh-session-store`
+  provides `SessionStore`, `@deepseek-ai/dsh-session-data-persisted` provides
+  `ctx.sessionData`, `@deepseek-ai/dsh-tool-registry-native` provides the
+  native root tool registry, and `@deepseek-ai/dsh-session-persistence-jsonl`
+  is imported as a namespace (`apply`/`Config`).
+- **Cordis `4.2.x` volatile config**: `scripts/fixture-profile.mjs` updates
+  volatile references on `fiber.effectiveConfig` (falling back to `fiber.config`).
+
+The 15 legacy storage tests in `migration.test.ts` and
+`persistence-regression.test.ts` remain excluded from the modern runner and
+check tsconfig because they target retired pre-`SessionHandle` host APIs.
+
+Known verification limits: live browser capsule interaction and real model
+continuation were not executed in this environment (HTTP acceptance is not
+browser acceptance; no provider credentials or user sessions were accessed).
+
+---
+
+# Archived DSH compatibility check — 2026-09-29
 
 ## Release candidate: 0.5.0-rc.1
 
